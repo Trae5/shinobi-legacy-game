@@ -1,0 +1,2 @@
+// v1.120.24m Goku / Dragon Ball only on test hosts (Trae, Nov 11 8:07 PM: "remove goku from the naruto world and put it on the test server only till we wanna make dragon ball stuff"). Same host test as MP_URL; no location (node tests) = on. Gate, never delete: a later Dragon Ball world reuses all of it.
+export const DBZ_ON = typeof location === 'undefined' || /pubtest|localhost|127\.0\.0\.1/.test(location.hostname);

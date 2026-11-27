@@ -1,0 +1,55 @@
+// v1.101 Update log (Trae, Nov 9): a button on the main menu, and it opens by itself once after the intro whenever the version changed.
+import { h, $ } from './dom.js';
+import { VERSION } from '../core/version.js';
+import { modal } from './screens.js';
+import { sfx } from '../game/audio.js';
+import { assetBase } from '../game/g3dHost.js'; // v1.120.30t the older entries (ulog31.js) live on the assets host, outside the site budget
+const SEEN = 'shinobi_log_seen';
+export const UPDATE_LOG = [
+  { v: 'v1.122.1t', date: 'Nov 25, 2026', items: ['✖ Cancel any quest: cancel board missions (including The Sealed Beast), bounties, village quests (even mid-spar), rank exams, Uchiha eye quests, The Sage’s Gift, clan-pack chains (Anos, Jin-Woo, Rimuru) and the Celestial path right from the HUD tracker or each quest’s menu — and restart any time without losing unlocked rewards', '✖ Bleach quests: cancel active Soul Reaper & training quests from the HUD or Quest Log, and restart them anytime from Quest Log or Instructor Hayame'] },
+  { v: 'v1.122.0', date: 'Nov 12, 2026', items: ['⬆️ Max level is now 1000', '🔄 Rebirth system: start at F rank and climb F → D3 → D2 → D1 → C → B → A → MAX → MAX 2, 3, 4… forever. Talk to the Hokage at his office to rebirth: free at Lv 1000, or pay ryo (the price goes up each rebirth). You keep your clan, jutsu, items and stats and get +50 stat points', '🏆 Leaderboard button (next to 👥): see everyone\'s rebirth rank and level', '✖ Cancel quest: tap ✖ on the quest tracker or Cancel in the village quest list', '🦊 Beast takeover: enter the Inner Realm with low beast sync (under 40) and your beast may seize your body for 30 seconds. You are trapped in the realm watching your body rampage', '👑 Owner: God Mode → Online → ✏️ Edit on any online player (stats, level, ryo, XP, clan, tailed beast, sync, rank, element mastery, title, rebirth), all logged on the server', '⚔️ Bleach world (locked for now, coming soon): Karakura Town, Soul Society with all 13 Gotei divisions, Hueco Mundo with Las Noches and the Espada towers, Quincy Territory', '🩸 Bleach world: Soul Reaper path, 20 Soul Clans, its own HUD, intro and menus'] },
+  { v: 'v1.121.3', date: 'Nov 12, 2026', items: ['📢 Server updates now come with a warning to everyone in chat and a live countdown timer at the top of the screen, then a Reload button when the update is live'] },
+  { v: 'v1.121.2', date: 'Nov 12, 2026', items: ['👑 Owner tools: set an online player\'s clan, tailed beast, beast sync, rank, element mastery and title from God Mode → Online'] },
+  { v: 'v1.121.1', date: 'Nov 12, 2026', items: ['🧍 Character models are back to the classic look'] },
+  { v: 'v1.121.0', date: 'Nov 12, 2026', items: ['🐉 Ten-Tails got a full new model · the camera can look up at huge beasts', '👁️ The Uchiha may seek an ancient Sage…', '👑 Owner tools: edit online players (stats, level, ryo, items, jutsu and more) from God Mode → Online'] },
+  { v: 'v1.120.25', date: 'Nov 12, 2026', items: ['🐉 Fixed the tailed-beast sealing quest · the tracker now leads to the real shrine in the Sealing Crater', '📍 Every quest marker now points at the right spot · tracker titles fit, the arrow hides in menus', '🌀 Elements now come from the spin only — no more free Fireball/Wind · Uchiha get a Fire boost', '🐉 Goku Clan moved off the Naruto world (free reroll if you had it)', '🪵 Training logs stay put when hit'] },
+  { v: 'v1.120.24i', date: 'Nov 11, 2026', items: ['📍 Every quest & bounty now has a tracker + waypoint · tap the tracker to pick one · Rin’s last scroll fixed · Renji’s violet light is huge now'] },
+  { v: 'v1.120.24h', date: 'Nov 11, 2026', items: ['🛠️ Stat points: fixed black screen + spend any amount at once'] },
+  { v: 'v1.120.24f', date: 'Nov 11, 2026', items: ['🔮 Inner Realm upgrade: a unique mindscape for every tailed beast · its own sky, fog, water or ground, a seal gate that burns open, the full beast and ambient sound'] },
+  { v: 'v1.120.24', date: 'Nov 11, 2026', items: ['📜 Clan quests open from the Clan button (Uchiha too) · way more quest XP everywhere (missions, bounties, exams, clan and village quests, 2.5–4×)'] },
+  { v: 'v1.120.23', date: 'Nov 11, 2026', items: ['🛠️ Fixes · new power-up sounds'] },
+  { v: 'v1.120.22', date: 'Nov 11, 2026', items: ['👁 Eyes now have their real abilities: Sharingan Copy/Predict path, Byakugan x-ray chakra vision, and a signature power for every eye'] },
+  { v: 'v1.120.21', date: 'Nov 11, 2026', items: ['🎬 Brand-new intro cinematic · fire, real swords and clash sparks · voiced rival dialogue with subtitles · natural voices + new final clash'] },
+  { v: 'v1.120.20', date: 'Nov 11, 2026', items: ['🍀 Luck Boost events + admin from the main menu'] },
+  { v: 'v1.120.17', date: 'Nov 11, 2026', items: ['🧹 Retired weapons/accessories without real designs (owners refunded): only gear you can actually see on your shinobi is left. New characters start with the 3D Field Kunai, and village quests now give 3D gear · PvP damage fix'] },
+  { v: 'v1.120.12', date: 'Nov 11, 2026', items: ['🏫 Walk inside the village buildings: a big Academy (take your exams there), the Kage office (the path to become Kage), the Armory (buy and equip armor) and the Hospital (you wake up there after a defeat, and the medic heals you)'] },
+  { v: 'v1.120.14', date: 'Nov 11, 2026', items: ['🛡 NEW 3D GEAR you can see on your shinobi: masks, hats, hoods, cloaks, armor and weapons (Trae\u2019s own models). Armor pieces really cut damage, new Face, Shoulder, Arms and Back slots, and other players see what you wear · polish: hats, fox mask, crimson cuirass'] },
+  { v: 'v1.120.13', date: 'Nov 11, 2026', items: ['🎨 NEW UI LOOK: a new crimson + charcoal Settings panel (tabs on the left, same panel on the main menu and in game), plus a restyled HUD: portrait frame, red/blue/gold bars, a compass ring on the minimap, red-framed hotbar slots and quest card'] },
+  { v: 'v1.120.11', date: 'Nov 11, 2026', items: ['⚔ BOSSES FIGHT BACK: every boss now swings real 2-3 hit combos (watch for the glint on the wind-up), casts jutsu with hand signs, slams with a red warning circle, dash-strikes and fires beams. Hit them hard to stagger them, and they get faster under half HP'] },
+  { v: 'v1.120.10', date: 'Nov 11, 2026', items: ['✨ VFX + SFX on every move: element-colored cast flashes, trails, impact sparks (fire embers, water splash, lightning crackle, wind swirl, earth debris), hit-stop, camera shake and new hit sounds. Scales with your graphics quality'] },
+  { v: 'v1.120.9', date: 'Nov 11, 2026', items: ['⚡ Performance: new Auto graphics quality (Settings → Graphics: Auto / Low / Medium / High), smoother on phones and laptops'] },
+  { v: 'v1.120.8', date: 'Nov 11, 2026', items: ['🗡 GO ROGUE: leave your village from its Village tab (Menu → Village). A slow cinematic: you draw a kunai, cut one straight line across your band (it stays), then walk out the village gate. A 🗡 Rogue tag shows over your name for everyone. Rogues lose the home discount and villagers react. Come home after 10 min for 1,000 ryo.'] },
+  { v: 'v1.120.7', date: 'Nov 11, 2026', items: ['⇧ EVERY CLAN HAS ITS OWN CLAN BAR: 4 clan arts on Shift+1-4 (the crimson buttons on phones), unlocked at clan mastery 1, 3, 5 and 7. Works on a MacBook with no fn key. Tap Shift alone to dodge like before'] },
+  { v: 'v1.120.6', date: 'Nov 11, 2026', items: ['🦊 Tailed beast sync now cuts beast cooldowns 5% per level (up to 45%).', '🔟 10 JUTSU SLOTS: equip up to 10 jutsu (Menu → Jutsu) and cast them with keys 1-9 and 0. On phones, ⇆ flips the jutsu buttons between slots 1-5 and 6-10. The Rin / clan technique bar moved from 5-8 to Shift+1-4 (rebind it in Settings → Controls)', "👁 CLAN EYES: every eye now belongs to a clan, and only that clan can awaken and evolve it. Your clan's eye quest line is in Bloodline → Dojutsu. New stages: Azure Clarity and Boundless Horizon, plus Tempered for custom eyes"] },
+  { v: 'v1.120.3', date: 'Nov 11, 2026', items: ["✦ NEW CHARACTER CREATION: a big lit 3D preview you can spin and zoom, tabs for Clan, Body, Face, Hair, Outfit and Gear, live 3D hairstyle previews, Randomize and Undo", "💇 Hair fixed: no more hair going through the shoulders or the head, and headbands and bandanas now sit over the hair", "🔒 A new slot has to be finished once you start it, so no backing out for fresh rolls", "Your clan's family name now shows in gold next to your name on the main menu", "Save / Quit left the menu wheel (the game autosaves)"] },
+  { v: 'v1.120.2', date: 'Nov 11, 2026', items: ["🖱 FREE MOUSE: tap Alt (⌥ Option on Mac) to free your mouse and stay fullscreen. Click the game, Alt again or the 🖱 button to lock back in"] },
+];
+// v1.120.30t (Trae, Nov 11 11:40 PM: "update logs only stuff for bleach not for naruto nd same for naruto"): each world's log shows only its own lines.
+// ULOG_ALL keeps every line (the Bleach menu chunk shows the Bleach ones); UPDATE_LOG, which every ninja-world view reads, drops the Bleach lines.
+export const isBw = (t) => /Bleach|Soul (Reaper|Society)|Senkaimon|Zanpak|Shikai|Bankai|Hueco|Karakura|Quincy/.test(t);
+const nin = (L) => L.map(e => ({ ...e, items: e.items.filter(t => !isBw(t)) })).filter(e => e.items.length);
+export const ULOG_ALL = UPDATE_LOG.slice(); UPDATE_LOG.splice(0, UPDATE_LOG.length, ...nin(ULOG_ALL));
+let oldLog = null; // v1.120.6 older entries load from site/ulog.js when the log opens
+const loadOld = () => oldLog || (oldLog = import(new URL('../ulog31.js?v=' + VERSION, new URL(assetBase(), location.href)).href).then(m => nin(m.OLD_LOG)).catch(e => { oldLog = null; return []; }));
+export function openUpdateLog() {
+  const ent = (e, i) => h('div', { class: 'ulEntry' + (i === 0 ? ' latest' : '') },
+    h('div', { class: 'ulHead' }, h('span', { class: 'ulV' }, e.v), h('span', { class: 'ulD' }, e.date), i === 0 ? h('span', { class: 'ulNew' }, 'NEW') : null),
+    i === 0 ? h('button', { class: 'btn small primary', id: 'ulRyukami', onclick: () => { if (window.SL && window.SL.replayRyukami) window.SL.replayRyukami(); } }, '☀ Watch Ryukami reveal') : null,
+    h('ul', {}, e.items.map(t => h('li', {}, t))));
+  const body = h('div', { class: 'ulog' }, UPDATE_LOG.map(ent));
+  loadOld().then(L => body.append(...L.map((e, k) => ent(e, UPDATE_LOG.length + k))));
+  try { localStorage.setItem(SEEN, VERSION); } catch (e) {}
+  return modal('updateLog', '📜 Update Log', body, { wide: true });
+}
+export function updateLogUnseen() { try { return localStorage.getItem(SEEN) !== VERSION; } catch (e) { return false; } }
+export function maybeShowUpdateLog() { if (!updateLogUnseen()) return; const q = new URLSearchParams(location.search); if (navigator.webdriver && q.get('ulog') !== '1') return; let n = 0; const w = setInterval(() => { n++; if (n > 40) { clearInterval(w); return; } if (document.querySelector('#mainMenu') && !document.querySelector('#intro') && !document.querySelector('#rkCine') && !document.querySelector('.modal.show') && !(window.SL && window.SL.playing)) { clearInterval(w); setTimeout(openUpdateLog, 600); } }, 250); }

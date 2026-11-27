@@ -1,0 +1,42 @@
+// 1.2 village boards: every village's own missions (all five are registered so an active one keeps showing anywhere).
+// Types: talk / kill / collect use the existing mission engine; 'visit' and 'course' targets are '<village>:<spot>'.
+const M = (vx, id, rank, title, desc, type, target, count, xp, ryo, x = {}) => ({ id, vx, rank, title, desc, type, target, count, xp, ryo, ...x });
+export const BOARD = [
+  M('leaf', 'lf_m1', 'D', 'Academy Errands', 'Instructor Kaede needs a hand at the Academy on the west side of the plaza. Go see her.', 'talk', 'v_kaede', 1, 50, 70, { track: 'Talk to Kaede' }),
+  M('leaf', 'lf_m2', 'D', 'Rock Lookout', 'Walk out the north gate to the lookout deck under the Guardian Cliff and check the village from above.', 'visit', 'leaf:lookout', 1, 60, 80, { track: 'Reach the lookout' }),
+  M('leaf', 'lf_m3', 'C', 'Training Fields Gauntlet', 'Run the ring course in the Leaf Training Fields (out the west gate) in under 45 seconds. Start at the green ring.', 'course', 'leaf:fields', 1, 200, 220, { track: 'Course runs' }),
+  M('leaf', 'lf_m4', 'C', 'Forest Watch', 'Rogues keep testing the forest road. Defeat 12 of them.', 'kill', 'rogue', 12, 260, 300),
+  M('leaf', 'lf_m5', 'B', 'Hospital Supply', 'Leaf Hospital is out of Moonleaf. Bring 8 herbs from the forest.', 'collect', 'herb', 8, 420, 380, { minLevel: 6 }),
+  M('leaf', 'lf_m6', 'A', 'Border Patrol', 'A long patrol of the whole border. Defeat 30 rogue ninja.', 'kill', 'rogue', 30, 1200, 1100, { minLevel: 10 }),
+  M('leaf', 'lf_d1', 'D', 'Leaf Patrol', 'Repeatable. Defeat 8 rogue ninja around the Hidden Leaf.', 'kill', 'rogue', 8, 130, 160, { repeat: true }),
+  M('sand', 'sd_m1', 'D', 'Bazaar Haggling', 'Bazaar Master Omar wants to size you up. Find his stall in the Grand Bazaar.', 'talk', 'v_omar', 1, 50, 70, { track: 'Talk to Omar' }),
+  M('sand', 'sd_m2', 'D', 'Water Run', 'Check the cisterns under the water tower for leaks.', 'visit', 'sand:cistern', 1, 60, 80, { track: 'Reach the cisterns' }),
+  M('sand', 'sd_m3', 'C', 'Sand Bandits', 'Bandits raid the caravans in the Dune Sea (out the west gate). Defeat 12 of them.', 'kill', 'v_bandit', 12, 240, 280, { track: 'Sand Bandits' }),
+  M('sand', 'sd_m4', 'C', 'The Half-Buried Ruin', 'Scout the old ruin half-buried in the Dune Sea.', 'visit', 'sand:ruin', 1, 200, 220, { track: 'Reach the ruin' }),
+  M('sand', 'sd_m5', 'B', 'Dune Sweep', 'Clear the Dune Sea for the next caravan. Defeat 25 Sand Bandits.', 'kill', 'v_bandit', 25, 520, 460, { minLevel: 6, track: 'Sand Bandits' }),
+  M('sand', 'sd_m6', 'A', 'Scorpion Nest', 'The bandit boss they call the Scorpion has a camp at the far edge of the Dune Sea. Defeat him.', 'kill', 'v_scorpion', 1, 1200, 1100, { minLevel: 10, track: 'The Scorpion' }),
+  M('sand', 'sd_d1', 'D', 'Canyon Patrol', 'Repeatable. Defeat 8 Sand Bandits.', 'kill', 'v_bandit', 8, 130, 160, { repeat: true, track: 'Sand Bandits' }),
+  M('mist', 'mi_m1', 'D', 'Toma\u2019s Catch', 'Old Toma the fisher is down at the docks with a story. Go listen.', 'talk', 'v_toma', 1, 50, 70, { track: 'Talk to Toma' }),
+  M('mist', 'mi_m2', 'D', 'The Pagoda Gate', 'Walk the lake path out to the Pagoda Gate.', 'visit', 'mist:pagoda', 1, 60, 80, { track: 'Reach the Pagoda Gate' }),
+  M('mist', 'mi_m3', 'C', 'Marsh Pirates', 'Pirates hide in the reeds of the Fog Marsh (out the south gate). Defeat 12 of them.', 'kill', 'v_pirate', 12, 240, 280, { track: 'Mist Pirates' }),
+  M('mist', 'mi_m4', 'C', 'Sunken Shrine', 'Find the sunken shrine deep in the Fog Marsh.', 'visit', 'mist:shrine', 1, 200, 220, { track: 'Reach the shrine' }),
+  M('mist', 'mi_m5', 'B', 'Fog Hunt', 'Something stalks the marsh fog. Hunt down the Fog Stalker.', 'kill', 'v_stalker', 1, 600, 500, { minLevel: 6, track: 'Fog Stalker' }),
+  M('mist', 'mi_m6', 'A', 'Pirate Fleet', 'Break the pirate crews for good. Defeat 30 Mist Pirates.', 'kill', 'v_pirate', 30, 1200, 1100, { minLevel: 10, track: 'Mist Pirates' }),
+  M('mist', 'mi_d1', 'D', 'Lake Patrol', 'Repeatable. Defeat 8 Mist Pirates.', 'kill', 'v_pirate', 8, 130, 160, { repeat: true, track: 'Mist Pirates' }),
+  M('cloud', 'cl_m1', 'D', 'Lift Check', 'Lift Operator Kumo wants a second pair of eyes on the lifts.', 'talk', 'v_kumo', 1, 50, 70, { track: 'Talk to Kumo' }),
+  M('cloud', 'cl_m2', 'D', 'Foot of the Thunder Spire', 'Climb to the foot of the Thunder Spire, the tallest rock in the village.', 'visit', 'cloud:spire', 1, 60, 80, { track: 'Reach the Thunder Spire' }),
+  M('cloud', 'cl_m3', 'C', 'Cliff Raiders', 'Raiders camp on the Storm Cliffs (out the west gate). Defeat 12 of them.', 'kill', 'v_raider', 12, 240, 280, { track: 'Cliff Raiders' }),
+  M('cloud', 'cl_m4', 'C', 'Courier Relay', 'Run Hayate\u2019s relay rings across the village in under 50 seconds.', 'course', 'cloud:relay', 1, 220, 240, { track: 'Relay runs' }),
+  M('cloud', 'cl_m5', 'B', 'Storm Watch', 'Hold the cliffs. Defeat 25 Cliff Raiders.', 'kill', 'v_raider', 25, 520, 460, { minLevel: 6, track: 'Cliff Raiders' }),
+  M('cloud', 'cl_m6', 'A', 'Thunder Beast', 'The raider boss they call the Storm Hound hunts the cliffs when the sky turns dark. Defeat him.', 'kill', 'v_hound', 1, 1200, 1100, { minLevel: 10, track: 'The Storm Hound' }),
+  M('cloud', 'cl_d1', 'D', 'Spire Patrol', 'Repeatable. Defeat 8 Cliff Raiders.', 'kill', 'v_raider', 8, 130, 160, { repeat: true, track: 'Cliff Raiders' }),
+  M('stone', 'st_m1', 'D', 'Bridge Check', 'Bridge Warden Taro is checking every rope today. Report to him.', 'talk', 'v_taro', 1, 50, 70, { track: 'Talk to Taro' }),
+  M('stone', 'st_m2', 'D', 'The Great Rock Gate', 'Stand under the Great Rock Gate and see the guardians up close.', 'visit', 'stone:gate', 1, 60, 80, { track: 'Reach the Rock Gate' }),
+  M('stone', 'st_m3', 'C', 'Quarry Bandits', 'Bandits are stealing ore from the Iron Quarry (out the west gate). Defeat 12 of them.', 'kill', 'v_qbandit', 12, 240, 280, { track: 'Quarry Bandits' }),
+  M('stone', 'st_m4', 'C', 'Ore Run', 'Mine 10 Iron Ore in the Iron Quarry (you need an Iron Pickaxe from Gonta).', 'collect', 'v_ironore', 10, 260, 300, { track: 'Iron Ore' }),
+  M('stone', 'st_m5', 'B', 'Quarry Purge', 'Take the quarry back. Defeat 25 Quarry Bandits.', 'kill', 'v_qbandit', 25, 520, 460, { minLevel: 6, track: 'Quarry Bandits' }),
+  M('stone', 'st_m6', 'A', 'Golem Awakens', 'A Stone Golem woke up in the quarry pit. Put it back to sleep.', 'kill', 'v_golem', 1, 1200, 1100, { minLevel: 10, track: 'Stone Golem' }),
+  M('stone', 'st_d1', 'D', 'Mesa Patrol', 'Repeatable. Defeat 8 Quarry Bandits.', 'kill', 'v_qbandit', 8, 130, 160, { repeat: true, track: 'Quarry Bandits' }),
+];
+export const QCOUNT = 4;
+export const VMETA = { leaf: { icon: '🍃', c: '#74c04f', kage: 'Hokage Enju Haruto' }, sand: { icon: '🏜', c: '#e2c287', kage: 'Kazekage Ishana Kurozuna' }, mist: { icon: '🌫', c: '#6f9a86', kage: 'Mizukage Kaito Amagiri' }, cloud: { icon: '⚡', c: '#3a72c9', kage: 'Raikage Goro Narukami' }, stone: { icon: '🪨', c: '#ae9a78', kage: 'Tsuchikage Sekka Iwakura' } };

@@ -1,0 +1,2 @@
+Three.js (https://threejs.org) — MIT License, Copyright © 2010-2024 three.js authors. Bundled into game.js.
+Everything else in Shinobi Legacy (models, textures, sounds, music) is generated procedurally in code.

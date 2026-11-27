@@ -1,0 +1,2 @@
+// 1.2 Village Wars: built in a later stage of 1.2. Until then this card says so honestly.
+export function warBits(rt, app, refresh, D) { return D.h('div', { class: 'vxCard vxWar', style: { '--vc': '#c8323c' } }, D.h('h4', {}, '⚔ Village Wars & weekly rankings'), D.h('p', { class: 'muted' }, 'Coming in a later update: earn War Points for your home village, weekly village and shinobi rankings, and rewards.')); }
