@@ -1,34 +1,34 @@
-# Shinobi Legacy
+# Shinobi Legacy — Source & Server Archive
 
-3D browser-based ninja action RPG built with Three.js and esbuild.
+**Role:** Reference/archive repository containing an older client-source snapshot, multiplayer server, and build tooling.  
+**Status:** Archive/reference · default branch: `main`
 
-## Project Structure
-- `src/` — Client game source (3D world, combat, clans, jutsu, tailed beasts, quests, UI, multiplayer client, Bleach world)
-- `mpserver/` — Node.js multiplayer & cloud-save server (zero external dependencies)
-- `tools/` — esbuild bundling and build-stamp scripts
-- `site/` — Compiled client bundle (`index.html`, `game.js`, lazy chunks, styles, static assets)
+This repository is not the main Remastered development repository. Use it for reference, recovery, or inspecting the older build; avoid assuming its code is current.
 
-## Quick Start
+## Project structure
+- `src/` — client source (world, combat, clans, jutsu, tailed beasts, quests, UI, multiplayer client, Bleach world)
+- `mpserver/` — Node.js multiplayer and cloud-save server
+- `tools/` — bundling/build-stamp scripts
+- `site/` — compiled client bundle and static assets
 
-### Install dependencies
+## Local build notes (existing instructions)
 ```bash
 npm install
-```
-
-### Build client bundles
-```bash
 mkdir -p assets_site
 node tools/build.mjs
-```
-
-### Run locally
-Serve `site/` with any static HTTP server, e.g.:
-```bash
 npx serve site
 ```
 
-### Run multiplayer server
+## Multiplayer server (existing instructions)
 ```bash
 cd mpserver
 node server.mjs
 ```
+
+Treat this as a historical snapshot/reference unless it is explicitly selected for active development.
+
+Related:
+- [Main Remastered project](https://github.com/Trae5/shinobi-legacy-2)
+- [Older Legacy archive](https://github.com/Trae5/shinobi-legacy)
+
+Studio Ashfall · Shinobi Saga
